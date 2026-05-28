@@ -1,9 +1,12 @@
-from fastapi import APIRouter
-# from uuid import UUID
 
-from app.schemas.item import Item
+from fastapi import APIRouter
+
+from app.schemas.item import Item, ItemType
+from app.api.routers import actions
 
 router = APIRouter(prefix="/items", tags=["items"])
+
+saved_items = []
 
 sample_items = [
     Item(id=1, type="top", style="basic_tee", style_family="casual", color_name="red", color_family="red", fit="regular", pattern="none"),
@@ -22,3 +25,19 @@ sample_items = [
 @router.get("/")
 def get_items():
     return {"items": sample_items}
+
+@router.get("/saved-items")
+def get_saved_items():
+    item_actions = actions.item_actions
+
+    saved_item_ids = {
+        action.item_id for action in item_actions
+        if action.action == "saved_for_later"
+    }
+
+    saved_items = [
+        item for item in sample_items
+        if item.id in saved_item_ids
+    ]
+
+    return saved_items
